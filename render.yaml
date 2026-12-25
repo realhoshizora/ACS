@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: asahi-championship
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./public

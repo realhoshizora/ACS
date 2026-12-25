@@ -1,0 +1,118 @@
+:root {
+  --floor: #0d6e52; --unlit: #0a4d3a; --frame: #06281e; --pale: #cfeadf;
+  --a: #1b2fe0; --b: #d81f18; --live: #ffe100; --next: #fff; --ink: #0b2019;
+  --led: Handjet, "Be Vietnam Pro", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--floor); color-scheme: dark; scrollbar-color: var(--pale) var(--unlit); }
+body { font: 500 1rem/1.4 "Be Vietnam Pro", system-ui, sans-serif; color: #fff; }
+::selection { background: var(--live); color: var(--ink); }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+ol { list-style: none; padding: 0; }
+h2 { font: 700 1.25rem/1.2 "Be Vietnam Pro", system-ui, sans-serif; }
+
+/* Dải LED */
+.ribbon { position: relative; height: 58px; overflow: hidden; background: var(--frame); border-block: 4px solid var(--frame); }
+.track { display: flex; width: max-content; height: 100%; animation: run var(--time, 30s) linear infinite; }
+.track span { flex: none; padding: 0 1.75rem; font: 800 2.4rem/50px var(--led); text-transform: uppercase; white-space: nowrap; border-right: 4px solid var(--frame); }
+.track .a { background: var(--a); } .track .b { background: var(--b); }
+.track .live { background: var(--live); color: var(--ink); }
+.track .next { background: var(--next); color: var(--a); }
+/* Lưới điểm ảnh của bảng LED */
+.ribbon::after, .total::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, #0002 0 1px, #0000 1px 3px), repeating-linear-gradient(90deg, #0002 0 1px, #0000 1px 3px); }
+@keyframes run { to { transform: translateX(-50%); } }
+.paused .track { animation-play-state: paused; }
+
+#pause { position: absolute; z-index: 1; right: 0; top: 0; width: 52px; height: 50px; border: 0; background: var(--frame); color: #fff; cursor: pointer; }
+#pause svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: square; vertical-align: middle; }
+#pause:hover { background: var(--unlit); }
+#pause:active { color: var(--live); }
+.i-play, .paused .i-pause { display: none; } .paused .i-play { display: inline; }
+:focus-visible { outline: 3px solid var(--live); outline-offset: -5px; }
+
+#notice { background: var(--next); color: var(--ink); padding: .75rem 1rem; font-weight: 700; }
+
+/* Tổng điểm và sân */
+.arena { display: grid; grid-template-columns: 1fr 1fr; }
+.total { position: relative; padding: .75rem 1.125rem .875rem; border-bottom: 4px solid var(--frame); }
+.total h2 { font: 700 1.75rem/1 var(--led); text-transform: uppercase; }
+.total strong { display: block; font: 800 9rem/.78 var(--led); margin: .125rem 0 .5rem; }
+.total.a { background: var(--a); } .total.b { background: var(--b); text-align: right; }
+#courts { grid-column: 1 / -1; padding: 1rem; display: grid; gap: 1.5rem; }
+.loading { min-height: 24rem; display: grid; place-content: center; font-weight: 700; }
+
+.match-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+.match-head h2 { font-size: 1.25rem; }
+.tag { font: 700 1.5rem/1 var(--led); text-transform: uppercase; padding: .3rem .75rem .375rem; background: var(--next); color: var(--a); }
+.live .tag { background: var(--live); color: var(--ink); }
+.court { position: relative; height: 21rem; display: grid; grid-template-rows: 1fr 1fr; background: url(court-tall.svg) 0 0 / 100% 100% no-repeat; }
+.court::after { content: ""; position: absolute; left: -.625rem; right: -.625rem; top: calc(50% - 2px); border-top: 4px dashed #fff; }
+/* Tên và điểm nằm gọn trong hai ô giao cầu, không đè lên vạch */
+.side { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 1.2rem 7.5% 0; height: 70.5%; }
+.side + .side { align-self: end; padding: 0 7.5% 1.2rem; }
+.side p { padding-left: .875rem; font-size: 1.3rem; line-height: 1.25; font-weight: 700; min-width: 0; }
+.side p span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side strong { font: 800 6.5rem/.8 var(--led); text-align: center; }
+
+.redraw { animation: redraw .6s steps(9); }
+@keyframes redraw { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+
+.final { display: grid; place-content: center; text-align: center; min-height: 21rem; padding: 1.5rem; border: 4px solid var(--frame); font: 800 4.75rem/1.08 var(--led); text-transform: uppercase; }
+.final span { display: block; }
+.final.a { background: var(--a); } .final.b { background: var(--b); } .final.draw { background: var(--next); color: var(--a); }
+
+/* Danh sách trận */
+.lists, #roster { max-width: 76rem; margin-inline: auto; }
+.lists section > h2, #roster > h2 { padding: 2.25rem 1rem .75rem; }
+.row { display: grid; grid-template-columns: 2.75rem 1fr 1fr; min-height: 4.25rem; background: var(--frame); gap: 3px; border-bottom: 4px solid var(--frame); }
+.row > * { background: var(--unlit); }
+.row .no { display: grid; place-content: center; font: 700 1.75rem/1 var(--led); }
+.half { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .75rem; color: var(--pale); line-height: 1.3; }
+.half.b { flex-direction: row-reverse; text-align: right; }
+.half p { min-width: 0; overflow-wrap: anywhere; }
+.half p span { display: block; }
+.half strong { font: 700 2.5rem/.9 var(--led); }
+.half.won { color: #fff; font-weight: 700; } .half.won strong { font-weight: 900; }
+.half.a.won { background: var(--a); } .half.b.won { background: var(--b); }
+
+/* Đội hình */
+.tier { display: grid; grid-template-columns: 1fr 4rem 1fr; align-items: center; padding: .875rem 1rem; border-top: 2px solid #ffffff59; }
+.tier h3 { grid-column: 2; grid-row: 1; text-align: center; font: 800 3.5rem/.8 var(--led); }
+.tier ul { list-style: none; padding: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.5; }
+.tier ul:last-of-type { text-align: right; }
+.tier p { grid-column: 1 / -1; text-align: center; color: var(--pale); margin-top: .5rem; }
+.team-names { display: flex; justify-content: space-between; padding: 0 1rem .5rem; font: 700 1.5rem/1 var(--led); text-transform: uppercase; }
+.team-names span { padding: .3rem .75rem .375rem; } .team-names .a { background: var(--a); } .team-names .b { background: var(--b); }
+#unassigned { padding: .875rem 1rem; border-top: 2px solid #ffffff59; }
+footer { padding: 2rem 1rem 3rem; text-align: center; color: var(--pale); }
+footer a { display: inline-block; padding: .75rem; color: #fff; font-weight: 700; text-underline-offset: .25em; }
+
+@media (min-width: 60rem) {
+  .arena { grid-template-columns: minmax(11rem, 1fr) minmax(0, 54rem) minmax(11rem, 1fr); }
+  .total { border-bottom: 0; padding: 2rem; display: flex; flex-direction: column; justify-content: center; }
+  .total.b { grid-column: 3; }
+  .total strong { font-size: 14rem; } .total h2 { font-size: 2.5rem; }
+  #courts { grid-column: 2; grid-row: 1; padding: 1.75rem 2.5rem 2.25rem; }
+  .court { height: auto; aspect-ratio: 1340 / 610; grid-template: 1fr / 1fr 1fr; background-image: url(court-wide.svg); }
+  .court::after { left: calc(50% - 2px); right: auto; top: -.875rem; bottom: -.875rem; border: 0; border-left: 4px dashed #fff; }
+  .side, .side + .side { grid-template: 1fr 1fr / 1fr; height: auto; align-self: stretch; padding: 7.5% 31% 7.5% 13%; justify-items: center; text-align: center; }
+  .side + .side { padding-inline: 31% 13%; }
+  .side p { padding: 0; max-width: 100%; font-size: 1.5rem; } .side strong { font-size: 8rem; }
+  .final { font-size: 7.5rem; min-height: 26rem; }
+  .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding-inline: 1rem; align-items: start; }
+  .lists section:only-child, .lists section[hidden] ~ section, .lists section:has(~ section[hidden]) { grid-column: 1 / -1; }
+  .lists section > h2 { padding-inline: 0; }
+  .total, .total.b { text-align: center; }
+  .tier, .team-names { grid-template-columns: 1fr 9rem 1fr; }
+  .tier ul:first-of-type { text-align: right; } .tier ul:last-of-type { text-align: left; }
+  .tier li { display: inline-block; margin-inline: 1rem; font-size: 1.375rem; }
+  .team-names { display: grid; } .team-names .a { justify-self: end; } .team-names .b { grid-column: 3; justify-self: start; }
+  .tier h3 { font-size: 4.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track, .redraw { animation: none; }
+  #pause { display: none; }
+}

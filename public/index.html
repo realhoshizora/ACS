@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asahi Championship</title>
+  <meta name="description" content="Tỉ số, trận đang đánh, trận sắp tới và kết quả của giải cầu lông Asahi Championship.">
+  <meta property="og:title" content="Asahi Championship">
+  <meta property="og:description" content="Bảng A gặp Bảng B: tỉ số, trận đang đánh, trận sắp tới và kết quả.">
+  <meta name="theme-color" content="#0d6e52">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://docs.google.com">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="ribbon">
+    <h1 class="sr-only">Asahi Championship</h1>
+    <div class="track" id="top-ribbon" aria-hidden="true"></div>
+    <button id="pause" type="button" aria-label="Dừng chữ chạy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5v14M17 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <p id="notice" role="status" hidden></p>
+
+    <div class="arena">
+      <section class="total a" aria-label="Tổng điểm Bảng A"><h2>Bảng A</h2><strong id="points-a">–</strong><p id="wins-a"></p></section>
+      <section class="total b" aria-label="Tổng điểm Bảng B"><h2>Bảng B</h2><strong id="points-b">–</strong><p id="wins-b"></p></section>
+      <div id="courts"><p class="loading">Đang tải tỉ số…</p></div>
+    </div>
+
+    <div class="ribbon" id="low" aria-hidden="true" hidden><div class="track" id="low-ribbon"></div></div>
+
+    <div class="lists">
+      <section id="upcoming" hidden><h2>Sắp tới</h2><ol></ol></section>
+      <section id="results" hidden><h2>Kết quả</h2><ol></ol></section>
+    </div>
+
+    <section id="roster" hidden><h2>Đội hình</h2><div class="tiers"></div><p id="unassigned"></p></section>
+  </main>
+
+  <footer><p id="updated"></p><p><a href="trong-tai/">Trang trọng tài</a></p></footer>
+  <noscript><p class="loading">Trang này cần JavaScript để đọc tỉ số.</p></noscript>
+</body>
+</html>
