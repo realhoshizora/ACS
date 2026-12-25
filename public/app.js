@@ -19,7 +19,8 @@ function digits(key, value) {
 function render(t) {
   const live = t.matches.filter((m) => m.state === "live");
   const next = t.matches.filter((m) => m.state === "next");
-  const done = t.matches.filter((m) => m.state === "done");
+  // Trận có thể đánh không theo thứ tự trong sheet, nên xếp kết quả theo giờ kết thúc.
+  const done = t.matches.filter((m) => m.state === "done").sort((x, y) => (x.end ?? "").localeCompare(y.end ?? "") || x.no - y.no);
   const over = t.matches.length > 0 && done.length === t.matches.length;
   const leader = t.pointsA === t.pointsB ? null : t.pointsA > t.pointsB ? "a" : "b";
   const onCourt = live.length ? live : next.slice(0, 1);
@@ -43,7 +44,7 @@ function render(t) {
   ]);
   const upNext = live.length ? next : waiting;
   const low = [
-    ...upNext.slice(0, 2).map((m, i) => ["next", `${i || !live.length ? "Sau đó" : "Tiếp theo"} trận ${m.no}: ${vs(m)}`]),
+    ...upNext.slice(0, 2).map((m, i) => ["next", `${i || !live.length ? "Sau đó" : "Dự kiến tiếp theo"}, trận ${m.no}: ${vs(m)}`]),
     ...done.slice(-3).reverse().map((m) => [m.winner, `Trận ${m.no}: ${teamName[m.winner]} thắng ${m.scoreA} : ${m.scoreB}`]),
   ];
   $("low").hidden = !low.length;
@@ -58,7 +59,9 @@ function court(m) {
   const isLive = m.state === "live";
   const side = (list, key, score) => el("div", "side", names(list), ...(isLive ? [digits(key, score)] : []));
   return el("section", isLive ? "live" : "",
-    el("div", "match-head", el("h2", "", `Trận ${m.no}, cặp ${m.type}`), el("span", "tag", isLive ? "Đang đánh" : "Tiếp theo")),
+    el("div", "match-head",
+      el("div", "", el("h2", "", `Trận ${m.no}, cặp ${m.type}`), ...(isLive && m.start ? [el("p", "", `Bắt đầu ${m.start}`)] : [])),
+      el("span", "tag", isLive ? "Đang đánh" : "Dự kiến tiếp theo")),
     el("div", "court", side(m.a, `${m.no}a`, m.scoreA), side(m.b, `${m.no}b`, m.scoreB)));
 }
 
@@ -78,8 +81,16 @@ function fillList(id, matches) {
     };
     const no = el("span", "no", String(m.no));
     no.prepend(el("span", "sr-only", "Trận "));
-    return el("li", "row", no, half("a", m.a, m.scoreA), half("b", m.b, m.scoreB));
+    return el("li", "row", no, half("a", m.a, m.scoreA), half("b", m.b, m.scoreB), ...(m.winner && (m.start || m.end) ? [times(m)] : []));
   }));
+}
+
+function times({ start, end }) {
+  const minutes = (hm) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
+  return el("p", "times",
+    ...(start ? [el("span", "", `Bắt đầu ${start}`)] : []),
+    ...(end ? [el("span", "", `Kết thúc ${end}`)] : []),
+    ...(start && end ? [el("span", "", `${(minutes(end) - minutes(start) + 1440) % 1440} phút`)] : []));
 }
 
 function roster(t) {

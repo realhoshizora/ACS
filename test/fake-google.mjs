@@ -7,7 +7,10 @@ export function fakeGoogle(rows, pin = "bimat1") {
   const sheet = {
     getSheetId: () => 1480354640,
     getDataRange: () => ({ getValues: () => rows.map((r) => [...r]) }),
-    getRange: (r, c) => ({ setValue: (v) => { rows[r - 1][c - 1] = v; } }),
+    getRange: (r, c) => ({
+      setNumberFormat() { return this; },
+      setValue: (v) => { rows[r - 1][c - 1] = v; },
+    }),
   };
   const ctx = vm.createContext({
     console: { error() {} },

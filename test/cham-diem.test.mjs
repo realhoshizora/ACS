@@ -10,7 +10,7 @@ const req = (o) => ({ pin: "bimat1", device: "d1", at: 1, done: false, ...o });
 
 test("ghi đúng ô điểm của đúng trận, giữ nguyên trận khác", () => {
   const { rows, post } = setup();
-  assert.deepEqual(post(req({ no: 1, a: 21, b: 0, done: true })), { ok: true });
+  assert.deepEqual(post(req({ no: 1, a: 21, b: 0, done: true })), { ok: true, version: 2 });
   assert.deepEqual(rows[1], [1, 21, "-", 0, true]);
   assert.deepEqual(rows[2], [2, 5, "-", 6, false]);
 });
@@ -42,4 +42,17 @@ test("hủy bắt đầu thì xóa điểm", () => {
   const { rows, post } = setup();
   post(req({ no: 2, a: null, b: null }));
   assert.deepEqual(rows[2], [2, "", "-", "", false]);
+});
+
+test("ghi giờ vào hai cột mới, tự tạo cột khi sheet chưa có", () => {
+  const { rows, post } = setup();
+  post(req({ no: 2, a: 0, b: 0, start: "19:05", end: null }));
+  assert.deepEqual(rows[0].slice(5), ["Bắt đầu", "Kết thúc"]);
+  assert.deepEqual(rows[2].slice(5), ["19:05", ""]);
+  post(req({ no: 2, a: 21, b: 9, done: true, start: "19:05", end: "19:31", at: 2 }));
+  assert.deepEqual(rows[2], [2, 21, "-", 9, true, "19:05", "19:31"]);
+  assert.equal(rows[0].length, 7);
+  post(req({ no: 2, a: null, b: null, start: null, end: null, at: 3 }));
+  assert.deepEqual(rows[2].slice(5), ["", ""]);
+  assert.equal(post(req({ no: 2, a: 1, b: 0, start: "=NOW()", at: 4 })).error, "invalid");
 });

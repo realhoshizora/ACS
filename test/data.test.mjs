@@ -41,3 +41,10 @@ test("CSV có dấu phẩy, nháy kép và xuống dòng trong ô", () => {
 test("sheet đổi cấu trúc hoặc bị khóa thì báo lỗi rõ", () => {
   assert.throws(() => readTournament("<html>Sign in</html>"), /thiếu cột "Tên"/);
 });
+
+test("đọc giờ bắt đầu, kết thúc; thiếu cột hoặc ô trống thì bỏ qua", () => {
+  const [head, one, two] = sheet(["21", "9", "TRUE"], ["", "", "FALSE"]).split("\r\n");
+  const t = readTournament([`${head},Bắt đầu,Kết thúc`, `${one},9:05,19:31:00`, `${two},,`].join("\n"));
+  assert.deepEqual(t.matches.map((m) => [m.start, m.end]), [["09:05", "19:31"], [null, null]]);
+  assert.equal(readTournament(sheet(["", "", "FALSE"])).matches[0].start, null);
+});

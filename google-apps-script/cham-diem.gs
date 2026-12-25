@@ -1,5 +1,6 @@
 // Nhận điểm từ trang trọng tài và ghi vào sheet. Cách cài: xem README.md.
 const SHEET_GID = 1480354640;
+const VERSION = 2;
 
 function doPost(e) {
   let result;
@@ -9,7 +10,7 @@ function doPost(e) {
     console.error(err);
     result = { ok: false, error: "server" };
   }
-  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({ ...result, version: VERSION })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function save(req) {
@@ -21,10 +22,11 @@ function save(req) {
   }
   if (req.no === undefined) return { ok: true }; // chỉ kiểm tra PIN
 
-  const { no, a, b, done, device, at } = req;
+  const { no, a, b, done, device, at, start, end } = req;
   const point = (n) => Number.isInteger(n) && n >= 0 && n <= 99;
+  const time = (t) => t === undefined || t === null || /^\d{2}:\d{2}$/.test(t);
   const cleared = a === null && b === null && !done;
-  if (!Number.isInteger(no) || !(cleared || (point(a) && point(b))) || (done && a === b)) return { ok: false, error: "invalid" };
+  if (!Number.isInteger(no) || !(cleared || (point(a) && point(b))) || (done && a === b) || !time(start) || !time(end)) return { ok: false, error: "invalid" };
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -44,6 +46,16 @@ function save(req) {
     sheet.getRange(row + 1, cScore + 1).setValue(a ?? "");
     sheet.getRange(row + 1, cScore + 3).setValue(b ?? "");
     sheet.getRange(row + 1, cCheck + 1).setValue(Boolean(done));
+    // Giờ là chữ "19:05" theo đồng hồ máy trọng tài, để múi giờ của sheet không làm lệch.
+    for (const [name, value] of [["Bắt đầu", start], ["Kết thúc", end]]) {
+      if (value === undefined) continue;
+      let c = col(name);
+      if (c < 0) {
+        c = rows[0].push(name) - 1;
+        sheet.getRange(1, c + 1).setValue(name);
+      }
+      sheet.getRange(row + 1, c + 1).setNumberFormat("@").setValue(value ?? "");
+    }
     SpreadsheetApp.flush();
     cache.put(key, String(at), 21600);
     return { ok: true };

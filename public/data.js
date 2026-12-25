@@ -37,6 +37,8 @@ export function parseCsv(text) {
 }
 
 const score = (s) => (/^\d+$/.test(s) ? Number(s) : null);
+// Nhận cả "9:05" gõ tay lẫn "19:05:00" khi Google Sheet tự định dạng.
+const time = (s) => /^(\d{1,2}:\d{2})(:\d{2})?$/.exec(s ?? "")?.[1].padStart(5, "0") ?? null;
 const pair = (s) => s.split(/\s+[–—-]\s+/).filter(Boolean);
 
 export function readTournament(csv) {
@@ -52,6 +54,9 @@ export function readTournament(csv) {
     no: col("Trận"), type: col("Loại cặp"), pairA: col("Bảng 1"), score: col("Tỉ số"), pairB: col("Bảng 2"), check: col("Check"),
   };
 
+  // Hai cột này do script thêm vào, nên sheet chưa có cũng không sao.
+  const cStart = head.indexOf("Bắt đầu"), cEnd = head.indexOf("Kết thúc");
+
   const players = rows.filter((r) => r[c.name]).map((r) => ({ name: r[c.name], tier: r[c.tier], label: r[c.label] }));
   const known = new Set(players.map((p) => p.name));
   // Cột Bảng A/B còn chứa ghi chú như "Đây là ví dụ", nên chỉ nhận tên có trong danh sách người chơi.
@@ -65,6 +70,7 @@ export function readTournament(csv) {
       no: Number(r[c.no]), type: r[c.type], a: pair(r[c.pairA]), b: pair(r[c.pairB]),
       scoreA: a ?? 0, scoreB: b ?? 0,
       state: decided ? "done" : a !== null || b !== null ? "live" : "next",
+      start: time(r[cStart]), end: time(r[cEnd]),
       winner: decided ? (a > b ? "a" : "b") : null,
     };
   });

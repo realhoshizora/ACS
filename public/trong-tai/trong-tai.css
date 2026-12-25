@@ -30,12 +30,15 @@ input { width: 100%; background: #fff; color: var(--ink); caret-color: var(--a);
 .plus:active:enabled { background: #ffffff2e; }
 .plus > span { font-size: 1.375rem; }
 .plus strong { font: 800 min(68vw, 33dvh)/.8 var(--led); }
-.plus .hint { font: 800 min(15vw, 9dvh)/1 var(--led); text-transform: uppercase; }
+.ready .plus > span { font-size: 1.75rem; font-weight: 700; }
 .minus { position: absolute; left: 0; bottom: 0; width: 4.75rem; height: 4.25rem; font: 800 2rem/1 var(--led); background: #0000004d; }
 .b .minus { top: 0; bottom: auto; }
 .minus:active:enabled { background: #0009; } .minus:disabled { visibility: hidden; }
 .bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5rem; padding: .375rem; }
 .bar button { font-size: 1rem; }
+.ready #finish { grid-column: 1 / -1; min-height: 5.5rem; font: 800 2.75rem/1 var(--led); text-transform: uppercase; }
+.ready #sync { grid-column: 2 / -1; text-align: right; padding-right: .625rem; }
+#sync span { display: block; }
 #sync { text-align: center; font-size: .9375rem; line-height: 1.25; }
 #sync.bad { color: var(--live); font-weight: 700; }
 

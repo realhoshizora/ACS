@@ -4,7 +4,11 @@ Trang theo dõi giải cầu lông: tổng điểm, trận đang đánh, trận 
 
 ## Trang trọng tài
 
-Địa chỉ: thêm `/trong-tai/` vào sau địa chỉ web. Nhập PIN, chọn trận, chạm nửa màn hình của đội nào thì đội đó +1. Hết trận bấm "Kết thúc" hai lần. Mất mạng thì điểm giữ trên máy và tự gửi lại khi có mạng, miễn là trang còn mở hoặc được mở lại trên cùng máy đó.
+Địa chỉ: thêm `/trong-tai/` vào sau địa chỉ web. Nhập PIN, chọn trận bất kỳ (không cần theo thứ tự trong sheet), bấm "Bắt đầu", rồi chạm nửa màn hình của đội nào thì đội đó +1. Hết trận bấm "Kết thúc" hai lần.
+
+Giờ bắt đầu và kết thúc lấy theo đồng hồ của máy trọng tài, lưu ở hai cột "Bắt đầu", "Kết thúc" mà script tự thêm vào cuối sheet. Mở lại trận để sửa điểm thì giờ kết thúc cũ được giữ; cần sửa giờ thì gõ lại trong sheet, dạng 19:05.
+
+Mất mạng thì điểm giữ trên máy và tự gửi lại khi có mạng, miễn là trang còn mở hoặc được mở lại trên cùng máy đó.
 
 ### Nối với sheet (làm một lần, bằng tài khoản sửa được sheet)
 
@@ -28,6 +32,7 @@ Vẫn dùng được khi cần sửa tay. Đừng sửa trận đang có trọng
 | Trong trận | Sửa hai ô điểm | Tỉ số mới |
 | Hết trận | Tick "Check" | Kết quả, đội thắng được 3 điểm |
 
+- Cách này không tự ghi giờ. Cần thì gõ vào cột "Bắt đầu", "Kết thúc", dạng 19:05.
 - Tick khi hai bên bằng điểm hoặc chưa có tỉ số thì web chưa tính là xong.
 - Web không dùng hai cột "Điểm", vì công thức ở đó cho Bảng B 3 điểm cả khi trận chưa đánh.
 - Đổi tên, đổi cặp, thêm người thoải mái. Đừng đổi tên các cột ở dòng đầu, và giữ dấu " – " giữa hai tên trong một cặp.

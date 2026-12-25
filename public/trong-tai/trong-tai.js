@@ -3,6 +3,7 @@ import { el, names, teamName } from "../ui.js";
 
 const RETRY_MS = 3000;
 const FRESH_MS = 30000;
+const SCRIPT_VERSION = 2; // bản cham-diem.gs biết lưu giờ
 const $ = (id) => document.getElementById(id);
 const store = {
   get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
@@ -16,8 +17,8 @@ store.set("asahi-device", device);
 const unsent = store.get("asahi-unsent") ?? {};
 // Điểm vừa gửi xong: sheet có thể trả bản cũ thêm vài giây.
 const justSent = {};
-let match = null; // trận đang chấm: { no, a, b, done, namesA, namesB }
-let confirming = false, sending = false, problem = "", retry;
+let match = null; // trận đang chấm: { no, a, b, done, start, end, namesA, namesB }
+let confirming = false, sending = false, problem = "", retry, oldScript = false;
 
 function view(id) {
   for (const v of ["login", "pick", "board"]) $(v).hidden = v !== id;
@@ -31,7 +32,9 @@ async function post(body) {
     body: JSON.stringify({ pin, ...body }),
     signal: AbortSignal.timeout(20000),
   });
-  return res.json();
+  const r = await res.json();
+  if (r.ok) oldScript = r.version !== SCRIPT_VERSION;
+  return r;
 }
 
 const ERRORS = {
@@ -72,7 +75,8 @@ function login(message = "") {
 
 /* Chọn trận */
 function latest(m) {
-  const sheet = m.state === "next" ? { a: null, b: null, done: false } : { a: m.scoreA, b: m.scoreB, done: m.state === "done" };
+  const sheet = m.state === "next" ? { a: null, b: null, done: false, start: null, end: null }
+    : { a: m.scoreA, b: m.scoreB, done: m.state === "done", start: m.start, end: m.end };
   const sent = justSent[m.no];
   return unsent[m.no] ?? (sent && Date.now() - sent.at < FRESH_MS ? sent : sheet);
 }
@@ -93,7 +97,9 @@ async function pick() {
       b.addEventListener("click", () => open(m, s));
       return el("li", "", b);
     }));
-    $("pick-msg").textContent = "Trận đang đánh ở trên cùng. Mở lại trận đã xong để sửa điểm.";
+    $("pick-msg").textContent = oldScript
+      ? "Script trong sheet là bản cũ nên chưa lưu được giờ. Người quản lý sheet cập nhật theo README."
+      : "Chọn trận bất kỳ, không cần theo thứ tự. Trận đang đánh ở trên cùng, trận đã xong ở dưới cùng.";
   } catch (err) {
     console.error(err);
     const again = el("button", "primary", "Tải lại");
@@ -105,7 +111,7 @@ async function pick() {
 
 /* Chấm điểm */
 function open(m, s) {
-  match = { no: m.no, a: s.a, b: s.b, done: s.done, namesA: m.a, namesB: m.b };
+  match = { no: m.no, a: s.a, b: s.b, done: s.done, start: s.start, end: s.end, namesA: m.a, namesB: m.b };
   confirming = false;
   view("board");
   $("board").querySelector("h1").textContent = `Chấm trận ${m.no}`;
@@ -120,31 +126,36 @@ function draw() {
     const list = side === "a" ? match.namesA : match.namesB;
     plus.replaceChildren(
       el("span", "", list.join(" – ")),
-      started ? el("strong", "", String(match[side])) : el("span", "hint", side === "a" ? "Chạm để" : "bắt đầu"));
+      ...(started ? [el("strong", "", String(match[side]))] : []));
     plus.setAttribute("aria-label", started
       ? `${teamName[side]}, ${list.join(" và ")}: ${match[side]} điểm. Chạm để cộng 1`
-      : `Bắt đầu trận ${match.no}`);
-    plus.disabled = match.done;
+      : `${teamName[side]}, ${list.join(" và ")}. Trận chưa bắt đầu`);
+    plus.disabled = match.done || !started;
     document.querySelector(`.minus[data-side=${side}]`).disabled = match.done || !match[side];
   }
   const { a, b, done } = match;
   const finish = $("finish");
-  finish.disabled = !started || (a === b && a > 0);
-  finish.textContent = done ? "Mở lại trận" : started && a === 0 && b === 0 ? "Hủy bắt đầu" : confirming ? `Chốt ${a} – ${b}?` : "Kết thúc";
+  finish.disabled = started && !done && a === b && a > 0;
+  $("board").classList.toggle("ready", !started);
+  finish.textContent = done ? "Mở lại trận" : !started ? `Bắt đầu trận ${match.no}` : a === 0 && b === 0 ? "Hủy bắt đầu" : confirming ? `Chốt ${a} – ${b}?` : "Kết thúc";
   status();
 }
+
+const clock = () => new Date().toTimeString().slice(0, 5);
 
 function status() {
   if (!match) return;
   const waiting = Object.keys(unsent).length > 0;
   $("sync").className = problem ? "bad" : "";
-  $("sync").textContent = problem || (waiting ? "Đang lưu…" : match.a === null ? `Trận ${match.no}` : match.done ? "Đã xong, đã lưu" : "Đã lưu");
+  const time = !match.start ? "" : match.done && match.end ? `${match.start} – ${match.end}` : `Bắt đầu ${match.start}`;
+  const saved = problem || (waiting ? "Đang lưu…" : match.a === null ? "Chưa bắt đầu" : "Đã lưu");
+  $("sync").replaceChildren(...[time, saved].filter(Boolean).map((line) => el("span", "", line)));
 }
 
 function change(patch) {
   Object.assign(match, patch);
   confirming = false;
-  unsent[match.no] = { a: match.a, b: match.b, done: match.done, at: Date.now() };
+  unsent[match.no] = { a: match.a, b: match.b, done: match.done, start: match.start, end: match.end, at: Date.now() };
   store.set("asahi-unsent", unsent);
   draw();
   flush();
@@ -152,18 +163,19 @@ function change(patch) {
 
 for (const plus of document.querySelectorAll(".plus")) plus.addEventListener("click", () => {
   const side = plus.dataset.side;
-  if (match.a === null) change({ a: 0, b: 0 });
-  else if (match[side] < 99) change({ [side]: match[side] + 1 });
+  if (match[side] < 99) change({ [side]: match[side] + 1 });
 });
 for (const minus of document.querySelectorAll(".minus")) minus.addEventListener("click", () => {
   const side = minus.dataset.side;
   if (match[side] > 0) change({ [side]: match[side] - 1 });
 });
 $("finish").addEventListener("click", () => {
-  if (match.done) change({ done: false });
-  else if (match.a === 0 && match.b === 0) change({ a: null, b: null });
+  if (match.a === null) change({ a: 0, b: 0, start: clock() });
+  // Mở lại để sửa điểm thì giữ giờ kết thúc cũ, khỏi phải nhớ lại.
+  else if (match.done) change({ done: false });
+  else if (match.a === 0 && match.b === 0) change({ a: null, b: null, start: null, end: null });
   else if (!confirming) { confirming = true; draw(); }
-  else change({ done: true });
+  else change({ done: true, end: match.end ?? clock() });
 });
 $("back").addEventListener("click", pick);
 
